@@ -22,7 +22,7 @@ const corsOrigins = [
 app.use('/*', cors({
 	origin: corsOrigins,
 	allowHeaders: ['Content-Type', 'Authorization'],
-	allowMethods: ['POST', 'GET', 'PUT', 'DELETE', 'OPTIONS'],
+	allowMethods: ['POST', 'GET', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 	credentials: true,
 }));
 

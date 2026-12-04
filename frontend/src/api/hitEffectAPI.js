@@ -51,7 +51,8 @@ export const createHitEffect = async (data) => {
 
 export const editHitEffect = async (id, data) => {
     try {
-        const response = await Axios.put(`/hitEffect/${id}`, data);
+        // Backend route is PATCH /hitEffect/:id; PUT returns 404.
+        const response = await Axios.patch(`/hitEffect/${id}`, data);
         return {
             success: true,
             data: response.data,

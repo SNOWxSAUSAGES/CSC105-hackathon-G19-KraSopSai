@@ -3,6 +3,9 @@ import { X, Upload } from 'lucide-react';
 import { Axios } from '../utils/axiosInstance';
 import { createHitEffect, editHitEffect, deleteHitEffect, getMyHitEffects } from '../api/hitEffectAPI';
 
+const HIT_EFFECT_SAVE_ERROR = 'Could not save the hit effect. Please try again.';
+const HIT_EFFECT_DELETE_ERROR = 'Could not delete the hit effect. Please try again.';
+
 function SettingPopup({ isOpen, onClose, victim, onSave }) {
     const victimId = victim?.id;
     const [activeTab, setActiveTab] = useState('Detail');
@@ -48,97 +51,52 @@ function SettingPopup({ isOpen, onClose, victim, onSave }) {
         return null;
     }
 
+    // Hit effects are kept as the server's objects ({ id, title, victimId }) so
+    // every later edit or delete has an id to send. When a request fails, the
+    // list is left unchanged and the user is told, instead of showing a change
+    // that was never saved.
+
     // Add Hit Effect
     const addHitEffect = async () => {
-        // For now, just add a placeholder. You can modify this to open an input dialog
-        const effectText = prompt('Enter new hit effect:');
-        if (!effectText?.trim()) return;
+        const effectText = prompt('Enter new hit effect:')?.trim();
+        if (!effectText) return;
 
-        try {
-            const response = await createHitEffect({
-                title: effectText,
-                victimId,
-            });
-
-            if (response.success && response.data?.data) {
-                // If API returns an object with title property
-                const newEffectData = typeof response.data.data === 'object' ? response.data.data.title : response.data.data;
-                setHitEffects([...hitEffects, newEffectData]);
-            } else {
-                // Fallback: add locally if API fails
-                setHitEffects([...hitEffects, effectText]);
-            }
-        } catch (e) {
-            console.error('Error adding hit effect:', e);
-            // Fallback: add locally if API fails
-            setHitEffects([...hitEffects, effectText]);
+        const response = await createHitEffect({ title: effectText, victimId });
+        const created = response.data?.data;
+        if (!response.success || !created?.id) {
+            alert(HIT_EFFECT_SAVE_ERROR);
+            return;
         }
+        setHitEffects((prev) => [...prev, created]);
     };
 
     // Edit Hit Effect
     const editHitEffectHandler = async (index, value) => {
-        console.log('Editing hit effect at index:', index, 'with value:', value);
-
         const currentEffect = hitEffects[index];
+        const title = value.trim();
+        setEditingEffect(null);
+        if (!currentEffect?.id || !title || title === currentEffect.title) return;
 
-        try {
-            // If this is an object with an ID, try to update via API
-            if (typeof currentEffect === 'object' && currentEffect.id) {
-                const response = await editHitEffect(currentEffect.id, {
-                    title: value,
-                    victimId
-                });
-
-                if (response.success && response.data?.data) {
-                    const newEffects = [...hitEffects];
-                    newEffects[index] = typeof response.data.data === 'object' ? response.data.data.title : response.data.data;
-                    setHitEffects(newEffects);
-                } else {
-                    // Fallback to local update
-                    const newEffects = [...hitEffects];
-                    newEffects[index] = value;
-                    setHitEffects(newEffects);
-                }
-            } else {
-                // Local update only (string values)
-                const newEffects = [...hitEffects];
-                newEffects[index] = value;
-                setHitEffects(newEffects);
-            }
-            setEditingEffect(null);
-        } catch (e) {
-            console.error('Error editing hit effect:', e);
-            // Fallback to local update
-            const newEffects = [...hitEffects];
-            newEffects[index] = value;
-            setHitEffects(newEffects);
-            setEditingEffect(null);
+        const response = await editHitEffect(currentEffect.id, { title, victimId });
+        const updated = response.data?.data;
+        if (!response.success || !updated?.id) {
+            alert(HIT_EFFECT_SAVE_ERROR);
+            return;
         }
+        setHitEffects((prev) => prev.map((eff, i) => (i === index ? updated : eff)));
     };
 
     // Delete Hit Effect
     const deleteHitEffectHandler = async (index) => {
         const effect = hitEffects[index];
+        if (!effect?.id) return;
 
-        try {
-            // If this is an object with an ID, try to delete via API
-            if (typeof effect === 'object' && effect.id) {
-                const response = await deleteHitEffect(effect.id);
-                if (response.success) {
-                    setHitEffects(hitEffects.filter((_, i) => i !== index));
-                } else {
-                    // Fallback to local deletion
-                    setHitEffects(hitEffects.filter((_, i) => i !== index));
-                }
-            } else {
-                // Local deletion only (string values)
-                setHitEffects(hitEffects.filter((_, i) => i !== index));
-            }
-        } catch (e) {
-            console.error('Error deleting hit effect:', e);
-            // Fallback to local deletion
-            setHitEffects(hitEffects.filter((_, i) => i !== index));
+        const response = await deleteHitEffect(effect.id);
+        if (!response.success) {
+            alert(HIT_EFFECT_DELETE_ERROR);
+            return;
         }
+        setHitEffects((prev) => prev.filter((_, i) => i !== index));
     };
 
     const startEditing = (index) => {
