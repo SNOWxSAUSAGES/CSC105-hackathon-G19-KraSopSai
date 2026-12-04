@@ -334,7 +334,7 @@ const BoxingRing = () => {
             min={0}
             value={(weaponDamage[weapon] || DEFAULT_DAMAGE[weapon]).normal}
             onChange={(e) => updateDamage('normal', e.target.value)}
-            className="w-full p-2 mb-3 rounded text-black"
+            className="w-full p-2 mb-3 rounded bg-ourwhite text-black"
           />
           <label className="block text-sm mb-1">Critical hit</label>
           <input
@@ -342,7 +342,7 @@ const BoxingRing = () => {
             min={0}
             value={(weaponDamage[weapon] || DEFAULT_DAMAGE[weapon]).crit}
             onChange={(e) => updateDamage('crit', e.target.value)}
-            className="w-full p-2 rounded text-black"
+            className="w-full p-2 rounded bg-ourwhite text-black"
           />
           <p className="text-xs text-gray-300 mt-3">Saved to this browser. Applies on next hit.</p>
         </div>
