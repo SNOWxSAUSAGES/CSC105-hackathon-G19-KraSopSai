@@ -131,6 +131,8 @@ Frontend listens on `http://localhost:5173`.
 
 ## Deploy update (added after the hackathon)
 
+**Live demo:** https://krasopsai.vercel.app (frontend on Vercel, backend and MySQL on Railway)
+
 Everything above this line is the original README, unchanged. This section explains what was changed after the hackathon to fix bugs and make the app deployable.
 
 ### What was fixed
