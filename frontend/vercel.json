@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-BACKEND.up.railway.app/:path*"
+      "destination": "https://csc105-hackathon-g19-krasopsai-production.up.railway.app/:path*"
     },
     {
       "source": "/(.*)",
