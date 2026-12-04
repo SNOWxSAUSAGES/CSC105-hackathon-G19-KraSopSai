@@ -26,6 +26,12 @@ importers:
       jsonwebtoken:
         specifier: ^9.0.2
         version: 9.0.3
+      prisma:
+        specifier: ^6.8.2
+        version: 6.19.3(typescript@5.9.3)
+      tsx:
+        specifier: ^4.7.1
+        version: 4.22.3
     devDependencies:
       '@types/bcrypt':
         specifier: ^5.0.2
@@ -36,12 +42,6 @@ importers:
       '@types/node':
         specifier: ^20.11.17
         version: 20.19.41
-      prisma:
-        specifier: ^6.8.2
-        version: 6.19.3(typescript@5.9.3)
-      tsx:
-        specifier: ^4.7.1
-        version: 4.22.3
       typescript:
         specifier: ^5.8.3
         version: 5.9.3
