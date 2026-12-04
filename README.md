@@ -91,7 +91,7 @@ The backend and MySQL run on Railway; the frontend runs on Vercel. Vercel forwar
 ### 1. Backend + MySQL on Railway
 
 1. New project → **Deploy from GitHub repo** → pick this repo.
-2. Service settings → **Root Directory** = `backend`. `backend/railway.json` sets the build (`prisma generate`) and start (`prisma migrate deploy`, then the server) commands.
+2. Service settings → **Root Directory** = `backend`, and **Config as code → Railway Config File** = `/backend/railway.json` (Railway does not look for it inside Root Directory). The build runs `prisma generate`; `pnpm start` applies migrations with `prisma migrate deploy`, then starts the server, so the schema is created even if the config file is not picked up.
 3. Add a **MySQL** database to the same project.
 4. Backend service → **Variables**:
    - `DATABASE_URL` = reference the MySQL service's `MYSQL_URL`

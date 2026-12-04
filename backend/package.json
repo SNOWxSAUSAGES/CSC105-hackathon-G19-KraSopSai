@@ -6,7 +6,7 @@
     "build": "prisma generate",
     "typecheck": "tsc --noEmit",
     "migrate:deploy": "prisma migrate deploy",
-    "start": "tsx src/index.ts"
+    "start": "prisma migrate deploy && tsx src/index.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.14.3",

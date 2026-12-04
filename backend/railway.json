@@ -4,7 +4,7 @@
     "buildCommand": "pnpm run build"
   },
   "deploy": {
-    "startCommand": "pnpm run migrate:deploy && pnpm start",
+    "startCommand": "pnpm start",
     "healthcheckPath": "/",
     "restartPolicyType": "ON_FAILURE"
   }
