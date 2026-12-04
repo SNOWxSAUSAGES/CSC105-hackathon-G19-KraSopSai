@@ -9,7 +9,9 @@ export const JWT_SECRET = secret;
 export const COOKIE_NAME = "auth_token";
 
 const cookieOptions = {
-    httpOnly: false,
+    // httpOnly keeps the JWT out of reach of page scripts (XSS). The frontend
+    // tracks login state from the user object in localStorage instead.
+    httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",

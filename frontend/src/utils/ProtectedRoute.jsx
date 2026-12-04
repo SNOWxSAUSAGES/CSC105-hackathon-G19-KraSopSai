@@ -1,33 +1,12 @@
 import { Navigate } from "react-router-dom";
+import { authService } from "../api/authService.js";
 
-const getCookie = (name) => {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) {
-        const cookieValue = parts.pop().split(';').shift();
-        return cookieValue || null; // Return null if empty string
-    }
-    return null;
-};
-
-// Optional: Add token validation function
-const isValidToken = (token) => {
-    if (!token || token.trim() === '') return false;
-    try {
-        const parts = token.split('.');
-        if (parts.length !== 3) return false;
-
-        return true;
-    } catch (error) {
-        return false;
-    }
-};
-
+// The auth_token cookie is httpOnly, so page scripts cannot read it.
+// Login state comes from the user object authService stores on login.
+// If the cookie has expired, the first API call returns 401 and the
+// axios interceptor clears that user and redirects to /auth.
 const ProtectedRoute = ({ children }) => {
-    const token = getCookie("auth_token");
-
-    // Enhanced validation
-    if (!token || !isValidToken(token)) {
+    if (!authService.isAuthenticated()) {
         return <Navigate to="/auth" replace />;
     }
 
