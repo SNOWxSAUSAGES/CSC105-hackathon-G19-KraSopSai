@@ -82,7 +82,34 @@ pnpm install
 pnpm dev
 ```
 
-Frontend listens on `http://localhost:5173`.
+Frontend listens on `http://localhost:5173`. It calls the backend through `/api`, which the Vite dev server proxies to `http://localhost:3000` (see `frontend/vite.config.js`).
+
+## Deploy (Railway + Vercel)
+
+The backend and MySQL run on Railway; the frontend runs on Vercel. Vercel forwards `/api/*` to the backend (`frontend/vercel.json`), so the browser sees one origin and the `httpOnly` auth cookie works without cross-site cookie settings.
+
+### 1. Backend + MySQL on Railway
+
+1. New project → **Deploy from GitHub repo** → pick this repo.
+2. Service settings → **Root Directory** = `backend`. `backend/railway.json` sets the build (`prisma generate`) and start (`prisma migrate deploy`, then the server) commands.
+3. Add a **MySQL** database to the same project.
+4. Backend service → **Variables**:
+   - `DATABASE_URL` = reference the MySQL service's `MYSQL_URL`
+   - `JWT_SECRET` = a new long random string (never reuse the dev one)
+   - `NODE_ENV` = `production`
+   - `SHADOW_DATABASE_URL` is not needed; only `prisma migrate dev` uses it.
+5. **Settings → Networking → Generate Domain**. Copy the URL, e.g. `https://krasopsai-backend.up.railway.app`.
+
+### 2. Point the frontend at it
+
+In `frontend/vercel.json`, replace `https://YOUR-BACKEND.up.railway.app` with the Railway URL from step 1, then commit.
+
+### 3. Frontend on Vercel
+
+1. **Add New → Project** → import this repo.
+2. **Root Directory** = `frontend`. Vercel detects Vite (`pnpm build`, output `dist`).
+3. No environment variables needed: `VITE_API_URL` defaults to `/api`.
+4. Deploy, then run the smoke test below against the `.vercel.app` URL.
 
 ## Smoke test
 
@@ -125,4 +152,6 @@ Frontend listens on `http://localhost:5173`.
 - **Prisma `P1001` (cannot reach DB)** → MySQL service not running. Start it (Services.msc → `MySQL80`), or `docker start krasopsai-mysql`.
 - **Prisma `P1000` (auth failed)** → wrong password in `DATABASE_URL`, or special characters not URL-encoded (`@` → `%40`, `:` → `%3A`, etc.).
 - **`bcrypt` native build fails on Windows** → install Visual Studio Build Tools, or replace `bcrypt` with `bcryptjs` (pure-JS fallback).
-- **CORS error in browser** → frontend dev URL not in `backend/src/index.ts` CORS allowlist (currently `localhost:3000` and `localhost:5173`).
+- **CORS error in browser** → the frontend is calling the backend directly instead of through `/api`. Keep `VITE_API_URL=/api`, or add the frontend origin to the backend's `CORS_ORIGINS` variable (comma-separated; `localhost:3000` and `localhost:5173` are always allowed).
+- **Live site: every API call 404s or hits the wrong host** → `frontend/vercel.json` still has the `YOUR-BACKEND` placeholder.
+- **Live site: refresh on `/boxingRing` shows 404** → Vercel Root Directory is not `frontend`, so `vercel.json` was not picked up.
