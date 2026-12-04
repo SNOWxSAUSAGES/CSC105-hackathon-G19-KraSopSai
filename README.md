@@ -1,5 +1,7 @@
 # CSC105-hackathon-G19-KraSopSai
 
+**Live demo:** https://krasopsai.vercel.app (frontend on Vercel, backend and MySQL on Railway)
+
 A web app for venting frustration: register a Victim (HP, reason), throw hits at them in the boxing ring, watch their HP drop, hold a funeral, or forgive them.
 
 ## Tech stack
@@ -131,9 +133,7 @@ Frontend listens on `http://localhost:5173`.
 
 ## Deploy update (added after the hackathon)
 
-**Live demo:** https://krasopsai.vercel.app (frontend on Vercel, backend and MySQL on Railway)
-
-Everything above this line is the original README, unchanged. This section explains what was changed after the hackathon to fix bugs and make the app deployable.
+Everything above this line is the original README, unchanged apart from the Live demo link at the top. This section explains what was changed after the hackathon to fix bugs and make the app deployable.
 
 ### What was fixed
 
