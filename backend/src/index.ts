@@ -7,9 +7,20 @@ import { mainRouter } from './routes/index.route.ts';
 const app = new Hono();
 export const db = new PrismaClient();
 
-// CORS middleware
+// CORS middleware. In production the frontend reaches the API through the
+// Vercel /api proxy (same origin), so CORS only matters for direct calls.
+// Extra origins come from CORS_ORIGINS, a comma-separated list.
+const DEFAULT_CORS_ORIGINS = ['http://localhost:3000', 'http://localhost:5173'];
+const corsOrigins = [
+	...DEFAULT_CORS_ORIGINS,
+	...(process.env.CORS_ORIGINS ?? '')
+		.split(',')
+		.map((origin) => origin.trim())
+		.filter(Boolean),
+];
+
 app.use('/*', cors({
-	origin: ['http://localhost:3000', 'http://localhost:5173'], // Add your frontend URLs
+	origin: corsOrigins,
 	allowHeaders: ['Content-Type', 'Authorization'],
 	allowMethods: ['POST', 'GET', 'PUT', 'DELETE', 'OPTIONS'],
 	credentials: true,

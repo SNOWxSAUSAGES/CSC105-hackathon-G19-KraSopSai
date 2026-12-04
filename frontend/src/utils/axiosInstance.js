@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 const Axios = axios.create({
-	baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+	// '/api' goes through the Vite dev proxy locally and the Vercel rewrite in
+	// production, which keeps the auth cookie first-party.
+	baseURL: import.meta.env.VITE_API_URL || '/api',
 	withCredentials: true, // This is important for cookies
 	headers: {
 		'Content-Type': 'application/json',
