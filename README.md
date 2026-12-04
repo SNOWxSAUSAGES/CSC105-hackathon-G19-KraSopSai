@@ -137,6 +137,7 @@ Everything above this line is the original README, unchanged. This section expla
 
 - **Backend `pnpm start` did not work.** `tsconfig.json` uses `emitDeclarationOnly`, so `tsc` never produces JavaScript to run. The server now runs with `tsx`, and `start` applies migrations first (`prisma migrate deploy && tsx src/index.ts`). `prisma` and `tsx` moved to `dependencies` so a production install has them.
 - **Editing a hit effect did not save.** The frontend sent `PUT /hitEffect/:id`, but the backend route is `PATCH`, so every edit returned 404. The UI hid this by updating the list locally anyway. The frontend now sends `PATCH`, keeps the saved object from the server, and shows an alert if a save or delete fails. CORS now allows `PATCH`.
+- **Migrations failed on Linux MySQL.** `20260530150523_add_victim_stats` altered table `victim`, but the table is `Victim`. Windows MySQL ignores the case, Linux MySQL (Railway) does not, so `migrate deploy` stopped with P3009. The migration now uses `Victim`.
 - **Auth cookie** is now `httpOnly`, so page scripts cannot read the token.
 - **Logged-out users** are redirected to `/auth` by `ProtectedRoute`.
 - Removed `backend/prisma.ts`, which nothing imported and which failed the type check.
